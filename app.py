@@ -8,8 +8,8 @@ from agents import ResearchCopilot
 load_dotenv()
 
 st.set_page_config(page_title="Multi-Agent Research Copilot", page_icon="📚", layout="wide")
-st.title("📚 Multi-Agent Research Copilot (Anti-Halusinasi)")
-st.caption("Arsitektur Centralized Multi-Agent (Planner → Retriever → Synthesizer ↔ QLoRA Critic) + RAG")
+st.title("📚 Multi-Agent Research Copilot")
+st.caption("Asisten Riset Berbasis RAG & Verifikasi Klaim QLoRA")
 
 # Ambil API Key dari .env atau Streamlit Secrets
 default_api_key = os.getenv("GEMINI_API_KEY", "")
