@@ -26,11 +26,11 @@ with st.sidebar:
     st.header("⚙️ Konfigurasi Sistem")
     if default_api_key:
         api_key = default_api_key
-        st.success("🔑 Gemini API Key aktif (tersimpan aman di server)")
+        st.success("🔑 API Key aktif")
     else:
         api_key = st.text_input("Gemini API Key", value="", type="password")
         if not api_key:
-            st.warning("Masukkan Gemini API Key atau isi di file `.env` terlebih dahulu.")
+            st.warning("Masukkan Gemini API Key terlebih dahulu.")
             st.stop()
 
     mode = st.radio(
@@ -38,6 +38,14 @@ with st.sidebar:
         ["Multi-Agent + Critic", "Single-Agent Naive RAG (Baseline)"],
         index=0,
     )
+
+    critic_url = st.text_input(
+        "URL Server QLoRA Critic",
+        placeholder="https://xxxx.trycloudflare.com (opsional)",
+        help="Isi URL server Kaggle untuk memakai Qwen2.5-3B QLoRA. Kosongkan untuk Gemini Fallback.",
+    )
+    allow_arxiv = st.checkbox("Aktifkan ArXiv Search API", value=False)
+    max_loops = st.slider("Maks. Total Iterasi (Draft + Revisi)", 1, 3, 2)
 
     critic_url = st.text_input(
         "URL Server QLoRA Critic (Kaggle/Colab)",
