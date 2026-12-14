@@ -1,0 +1,3 @@
+System,Faithfulness (1-5),Citation Accuracy (1-5),Completeness (1-5),Overall Avg (1-5),Win Count,Avg Latency (s)
+Single-Agent Naive RAG,4.67,3.0,4.17,3.94,0,1.82
+Multi-Agent + QLoRA Critic,4.92,5.0,4.58,4.83,7,43.72

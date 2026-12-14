@@ -1,0 +1,4 @@
+Method,Accuracy,Macro-F1,JSON Validity,Avg Latency (s)
+1. Base Zero-Shot,0.6917,0.5927,66.7%,7.68
+2. Base Few-Shot + CoT,0.6667,0.6156,85.8%,8.55
+3. QLoRA Fine-Tuned (Ours),0.775,0.7515,90.0%,9.5

@@ -1,0 +1,306 @@
+[
+  {
+    "id": "Q01",
+    "category": "Factual",
+    "query": "Sebutkan berapa kali lipat pengurangan parameter yang dapat dilatih dan kebutuhan memori GPU yang dicapai LoRA dibandingkan full fine-tuning GPT-3 175B menurut paper LoRA.",
+    "naive_answer": "Berdasarkan paper LoRA, dibandingkan dengan GPT-3 175B yang di-*fine-tune* dengan Adam (full fine-tuning), LoRA dapat:\n\n* Mengurangi jumlah parameter yang dapat dilatih hingga **10.000 kali** lebih sedikit.\n* Mengurangi kebutuhan memori GPU hingga **3 kali** lipat.",
+    "naive_latency_s": 2.02,
+    "multi_answer": "Berdasarkan paper LoRA, perbandingan antara LoRA dan full fine-tuning pada model GPT-3 175B menunjukkan adanya penghematan yang signifikan. LoRA mampu mengurangi jumlah parameter yang dapat dilatih hingga 10.000 kali lipat [2106.09685v2.pdf, p. 1]. Selain itu, kebutuhan memori GPU (VRAM) berkurang sebanyak 3 kali lipat [2106.09685v2.pdf, p. 1], di mana konsumsi memori VRAM saat pelatihan turun dari 1,2 TB menjadi 350 GB [2106.09685v2.pdf, p. 5].",
+    "multi_latency_s": 32.66,
+    "multi_loops": 1,
+    "critic_backends": [
+      "QLoRA Fine-Tuned (Qwen2.5-3B)"
+    ],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 3,
+      "completeness": 4
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "winner": "Multi-Agent",
+    "position_flipped": false,
+    "justification": "Assistant B provides a complete answer that matches the reference key, including exact numbers and proper inline citations matching the source paper. Assistant A misses the citations."
+  },
+  {
+    "id": "Q02",
+    "category": "Factual",
+    "query": "Apa perbedaan utama antara model RAG-Sequence dan RAG-Token menurut paper RAG?",
+    "naive_answer": "Berdasarkan dokumen yang diberikan, perbedaan utama antara model RAG-Sequence dan RAG-Token terletak pada cara mereka menggunakan dokumen yang diambil (*retrieved documents*) untuk menghasilkan teks:\n\n* **RAG-Sequence:** Model ini menggunakan **dokumen yang sama** untuk memprediksi setiap token target (menghasilkan seluruh sekuens). Dokumen yang diambil diperlakukan sebagai satu variabel laten tunggal yang dimarginalisasikan untuk mendapatkan probabilitas seq2seq $p(y|x)$.\n* **RAG-Token:** Model ini dapat menarik **dokumen laten yang berbeda untuk setiap token target**, lalu memarginalisasikannya. Hal ini memungkinkan generator untuk memilih konten dari beberapa dokumen yang berbeda saat memproduksi sebuah jawaban.",
+    "naive_latency_s": 1.68,
+    "multi_answer": "Berdasarkan paper RAG, perbedaan utama antara model RAG-Sequence dan RAG-Token terletak pada cara mereka memarginalisasikan dokumen laten untuk menghasilkan teks [2005.11401v4.pdf, p. 3]. Model RAG-Sequence menggunakan dokumen terpilih yang sama untuk memprediksi seluruh sekuens target dan memperlakukan dokumen yang diambil sebagai variabel laten tunggal [2005.11401v4.pdf, p. 3]. Sebaliknya, model RAG-Token dapat memilih dokumen laten yang berbeda untuk setiap token target, memungkinkan generator mengambil konten dari beberapa dokumen berbeda saat menghasilkan jawaban [2005.11401v4.pdf, p. 3]. Selain itu, kedua model memiliki prosedur dekoding yang berbeda; RAG-Token dapat langsung menggunakan standard beam decoder, sedangkan RAG-Sequence memerlukan proses khusus seperti Thorough Decoding atau Fast Decoding karena tidak dapat dipecah menjadi probabilitas per-token konvensional [2005.11401v4.pdf, p. 5]. Untuk tugas klasifikasi sekuens, kedua model ini bernilai ekuivalen [2005.11401v4.pdf, p. 3].",
+    "multi_latency_s": 42.64,
+    "multi_loops": 1,
+    "critic_backends": [
+      "QLoRA Fine-Tuned (Qwen2.5-3B)"
+    ],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 1,
+      "completeness": 4
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "winner": "Multi-Agent",
+    "position_flipped": true,
+    "justification": "Assistant A provides a comprehensive answer with accurate inline citations corresponding to the referenced paper. Assistant B answers the core question correctly and faithfully, but completely lacks any citations."
+  },
+  {
+    "id": "Q03",
+    "category": "Factual",
+    "query": "Apa yang dimaksud dengan Chain-of-Thought (CoT) prompting dan mengapa kemampuan ini disebut emergent ability pada paper CoT?",
+    "naive_answer": "Berdasarkan konteks yang diberikan dari paper tersebut:\n\n*   **Apa itu Chain-of-Thought (CoT) prompting?**\n    Chain-of-thought (CoT) prompting adalah pendekatan umum yang berfungsi untuk memfasilitasi penalaran pada model bahasa dengan cara **mengaugmentasi output** model (bukan inputnya) menggunakan rangkaian pemikiran atau langkah-langkah perantara (*chain of thought*). Hal ini meniru proses berpikir langkah demi langkah yang dilakukan manusia untuk mencapai jawaban (mirip seperti solusi atau penalaran langkah demi langkah pada masalah multi-langkah), yang dapat dimunculkan dengan menyertakan contoh rangkaian pemikiran ke dalam pencontohan *few-shot prompting*.\n\n*   **Mengapa kemampuan ini disebut *emergent ability* (kemampuan yang muncul)?**\n    Kemampuan ini disebut sebagai kemampuan yang muncul karena *chain-of-thought prompting* **tidak berdampak positif pada kinerja model hingga digunakan pada model dengan skala yang cukup besar**. Pada model berukuran kecil, CoT tidak memberikan peningkatan performa yang berarti, dan baru menunjukkan kurva peningkatan yang dramatis ketika diterapkan pada model bahasa berskala besar.",
+    "naive_latency_s": 2.0,
+    "multi_answer": "Chain-of-Thought (CoT) prompting merupakan metode untuk meningkatkan kemampuan penalaran pada model bahasa dengan menyertakan serangkaian langkah penalaran perantara atau rasional bahasa natural sebagai contoh dalam prompt [2201.11903v6.pdf, p. 1]. Kemampuan penalaran chain-of-thought disebut sebagai emergent ability karena kemampuan ini tidak memberikan dampak positif pada performa ketika diterapkan pada model dengan skala yang kecil, dan baru muncul secara efektif pada model dengan skala yang cukup besar [2201.11903v6.pdf, p. 22].",
+    "multi_latency_s": 70.22,
+    "multi_loops": 2,
+    "critic_backends": [
+      "QLoRA Fine-Tuned (Qwen2.5-3B)"
+    ],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 1,
+      "completeness": 5
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "winner": "Multi-Agent",
+    "position_flipped": false,
+    "justification": "Both assistants accurately explain what CoT prompting is and why it is considered an emergent ability according to the reference key and papers. However, Assistant B correctly includes proper inline citations with page numbers, whereas Assistant A completely fails to include citations."
+  },
+  {
+    "id": "Q04",
+    "category": "Factual",
+    "query": "Sebutkan bias utama yang ditemukan pada LLM-as-a-Judge menurut paper MT-Bench & Chatbot Arena.",
+    "naive_answer": "Berdasarkan paper tersebut, terdapat beberapa bias utama yang ditemukan pada LLM-as-a-Judge:\n\n1. **Bias Posisi (*Position bias*):** Cenderung lebih memilih jawaban yang berada di posisi pertama (atau adanya *name bias* yang membuat LLM tertentu lebih menyukai \"Assistant A\").\n2. **Bias Verbositas (*Verbosity bias*):** Cenderung lebih menyukai respons yang lebih panjang atau bertele-tele (*verbose*), meskipun respons tersebut tidak lebih jelas, berkualitas tinggi, atau akurat dibandingkan alternatif yang lebih pendek.\n3. **Bias Peningkatan Diri (*Self-enhancement bias*):** Cenderung lebih menyukai jawaban yang dihasilkan oleh model LLM itu sendiri. \n4. **Keterbatasan kemampuan penalaran (*Limited reasoning ability*):** Terutama pada pertanyaan matematika dan penalaran, di mana LLM penilai terkadang bisa disesatkan oleh konteks atau membuat kesalahan yang sama seperti jawaban yang diberikan.",
+    "naive_latency_s": 1.8,
+    "multi_answer": "Berdasarkan paper MT-Bench & Chatbot Arena, terdapat beberapa bias utama yang ditemukan pada pendekatan LLM-as-a-Judge:\n\n1. **Position Bias (Bias Posisi):** LLM judge menunjukkan inkonsistensi ketika urutan jawaban ditukar, di mana sebagian besar judge memiliki bias untuk lebih menyukai jawaban pada posisi pertama [2306.05685v4.pdf, p. 5]. Ditemukan pula bias nama seperti kecenderungan Claude-v1 untuk lebih menyukai \"Assistant A\" [2306.05685v4.pdf, p. 5].\n2. **Verbosity Bias (Bias Panjang/Kepanjangan):** LLM judge cenderung memilih respons yang lebih panjang meskipun tidak secara inheren lebih baik atau lebih akurat daripada opsi yang lebih pendek [2306.05685v4.pdf, p. 5].\n3. **Self-Enhancement Bias (Bias Peningkatan Diri):** LLM judge cenderung memberikan penilaian yang lebih menguntungkan bagi jawaban yang berasal dari model mereka sendiri, seperti GPT-4 dan Claude-v1 yang menunjukkan win rate lebih tinggi untuk diri mereka [2306.05685v4.pdf, p. 5].",
+    "multi_latency_s": 90.17,
+    "multi_loops": 2,
+    "critic_backends": [
+      "QLoRA Fine-Tuned (Qwen2.5-3B)"
+    ],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 3,
+      "completeness": 5
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 4
+    },
+    "winner": "Tie",
+    "position_flipped": true,
+    "justification": "Assistant A includes precise inline citations and covers the main biases well, though it misses the reasoning limitations mentioned in the reference key. Assistant B includes all points from the reference key (including the reasoning limitations) but completely omits inline citations. Both are strong, so a tie (C) is appropriate where A excels in citations and B excels in completeness."
+  },
+  {
+    "id": "Q05",
+    "category": "Synthesis",
+    "query": "Bandingkan bagaimana LoRA dan RAG masing-masing meningkatkan performa LLM serta sebutkan keterbatasan utamanya menurut paper.",
+    "naive_answer": "Berdasarkan konteks yang diberikan, berikut adalah perbandingan bagaimana LoRA dan RAG meningkatkan performa model bahasa (LLM/NLP), beserta keterbatasan utamanya:\n\n### **1. LoRA (Low-Rank Adaptation)**\n* **Cara Meningkatkan Performa:** \n  LoRA membekukan bobot model *pre-trained* dan menyuntikkan matriks dekomposisi peringkat (rank) trainabel ke dalam setiap lapisan arsitektur Transformer. Pendekatan ini sangat mengurangi jumlah parameter yang harus dilatih untuk tugas hilir (*downstream tasks*), menghasilkan efisiensi memori GPU yang tinggi dan *throughput* pelatihan yang lebih baik tanpa menambah latensi inferensi. LoRA terbukti memiliki performa yang setara atau bahkan lebih baik daripada *fine-tuning* penuh pada berbagai model (seperti RoBERTa, DeBERTa, GPT-2, dan GPT-3) meskipun menggunakan parameter trainabel yang jauh lebih sedikit.\n* **Keterbatasan Utama:** \n  Meskipun tidak disebutkan secara eksplisit sebagai \"kelemahan fatal\", teks menjelaskan bahwa paradigma adaptasi tradisional seperti *full fine-tuning* pada model berskala besar (menggunakan contoh GPT-3 175B) menjadi tidak layak dan sangat mahal jika dilakukan secara independen untuk setiap model karena melibatkan pelatihan ulang seluruh parameter model yang berukuran sangat besar.\n\n---\n\n### **2. RAG (Retrieval-Augmented Generation)**\n* **Cara Meningkatkan Performa:** \n  RAG menggabungkan memori parametrik (model *seq2seq* yang telah dilatih sebelumnya) dengan memori non-parametrik (indeks vektor padat dari Wikipedia yang diakses menggunakan *neural retriever*). RAG memungkinkan model menghasilkan bahasa yang lebih spesifik, beragam, dan faktual dibandingkan model *seq2seq* parametrik murni. Pendekatan ini juga memungkinkan dokumen yang hanya berisi petunjuk (bukan jawaban verbatim) untuk tetap berkontribusi dalam menghasilkan jawaban yang benar.\n* **Keterbatasan Utama:** \n  Meskipun pengetahuan pada RAG dapat diperbarui dengan mudah pada saat pengujian (*test time*) tanpa pelatihan ulang penuh (berbeda dengan model parametrik murni seperti T5 atau BART yang membutuhkan pelatihan lanjutan saat dunia berubah), teks menyiratkan bahwa model parametrik sebelumnya memiliki keterbatasan dalam kemampuan mengakses dan memanipulasi pengetahuan secara tepat, serta menyediakan *provenance* (asal-usul) keputusan dan memperbarui pengetahuan dunia merupakan masalah penelitian terbuka yang sulit.",
+    "naive_latency_s": 2.84,
+    "multi_answer": "LoRA dan RAG meningkatkan performa Large Language Models (LLM) dengan pendekatan yang berbeda. LoRA bekerja dengan bobot yang dipelajari yang dapat digabungkan dengan bobot utama saat inferensi sehingga tidak menimbulkan latensi [2106.09685v2.pdf, p. 9], serta menunjukkan efisiensi sampel yang baik dibandingkan metode lain [2106.09685v2.pdf, p. 23]. Di sisi lain, RAG mengombinasikan memori parametrik dari model pra-latih dan memori non-parametrik berupa indeks vektor, yang menghasilkan bahasa lebih spesifik, beragam, dan faktual [2005.11401v4.pdf, p. 1; p. 7], serta memungkinkan pengetahuan dunia diperbarui dengan mudah pada saat waktu uji [2005.11401v4.pdf, p. 8].\n\nMengenai keterbatasan utamanya, paper LoRA menyatakan bahwa pemilihan matriks bobot untuk penerapan LoRA sebagian besar masih bergantung pada heuristik [2106.09685v2.pdf, p. 13]. Sementara itu, untuk RAG, ekstrak yang disediakan tidak menyebutkan keterbatasan utama RAG secara eksplisit [2005.11401v4.pdf, p. 1].",
+    "multi_latency_s": 85.24,
+    "multi_loops": 2,
+    "critic_backends": [
+      "QLoRA Fine-Tuned (Qwen2.5-3B)"
+    ],
+    "naive_scores": {
+      "faithfulness": 4,
+      "citation_accuracy": 1,
+      "completeness": 4
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 4
+    },
+    "winner": "Multi-Agent",
+    "position_flipped": false,
+    "justification": "Assistant B provides precise inline citations matching the papers, whereas Assistant A completely fails to include any citations. Assistant B is well-grounded and accurate based on the specific papers, whereas Assistant A gives a generic response without pointing to the source papers."
+  },
+  {
+    "id": "Q06",
+    "category": "Synthesis",
+    "query": "Bandingkan pendekatan Chain-of-Thought (CoT) dan ReAct dalam menangani tugas penalaran serta bagaimana ReAct mengatasi kelemahan halusinasi pada CoT.",
+    "naive_answer": "Berdasarkan konteks yang diberikan, berikut adalah perbandingan antara pendekatan *Chain-of-Thought* (CoT) dan ReAct beserta cara ReAct mengatasi kelemahan halusinasi:\n\n**Perbandingan Pendekatan CoT dan ReAct:**\n* **CoT (Chain-of-Thought):** Lebih akurat dalam merumuskan struktur penalaran, tetapi sangat rentan terhadap fakta atau pemikiran yang berhalusinasi. Halusinasi merupakan masalah serius pada CoT yang menghasilkan tingkat positif palsu (*false positive*) yang jauh lebih tinggi dibandingkan ReAct (14% berbanding 6% pada mode sukses) dan menjadi mode kegagalan utamanya (sebesar 56%).\n* **ReAct:** Proses pemecahan masalahnya lebih berbasis fakta (*fact-driven*), membumi (*grounded*), dan dapat dipercaya berkat adanya akses ke basis pengetahuan eksternal (interaksi web dunia nyata). Namun, kendala struktural dalam mencampur penalaran, tindakan, dan pengamatan membuat fleksibilitas ReAct dalam merumuskan langkah-langkah penalaran sedikit berkurang, sehingga tingkat kesalahan penalarannya (*reasoning error*) lebih tinggi daripada CoT.\n\n**Bagaimana ReAct Mengatasi Kelemahan Halusinasi pada CoT:**\nReAct mengatasi masalah halusinasi yang ada pada CoT dengan cara memanfaatkan **akses ke basis pengetahuan eksternal** (seperti internet atau basis data). Pendekatan ini membuat proses pemecahan masalah menjadi lebih berbasis fakta dan membumi, sehingga dapat menghindari atau mengurangi halusinasi jejak penalaran dan fakta yang sering terjadi pada CoT.",
+    "naive_latency_s": 2.09,
+    "multi_answer": "Pendekatan Chain-of-Thought (CoT) memanfaatkan representasi internal model untuk menghasilkan pemikiran, namun bertindak sebagai \"kotak hitam statis\" yang tidak didasarkan pada dunia luar [2210.03629v3.pdf, p. 2]. Tanpa adanya landasan eksternal ini, CoT rentan mengalami masalah seperti halusinasi fakta (*fact hallucination*) dan perambatan galat (*error propagation*) [2210.03629v3.pdf, p. 2]. Selain itu, tidak ada jaminan bahwa proses penalaran CoT koheren atau benar secara faktual [2201.11903v6.pdf, p. 9, 28]. Sebaliknya, pendekatan ReAct menggabungkan penalaran (*reasoning*) dan tindakan (*acting*) secara bergantian, memungkinkan model melakukan penalaran dinamis dan berinteraksi dengan lingkungan eksternal [2210.03629v3.pdf, p. 1, 3]. Untuk mengatasi kelemahan halusinasi dan perambatan galat yang ada pada CoT, ReAct berinteraksi dengan API eksternal sederhana seperti Wikipedia guna mengumpulkan informasi tambahan dan meninjau fakta [2210.03629v3.pdf, p. 1].",
+    "multi_latency_s": 65.82,
+    "multi_loops": 1,
+    "critic_backends": [
+      "QLoRA Fine-Tuned (Qwen2.5-3B)"
+    ],
+    "naive_scores": {
+      "faithfulness": 3,
+      "citation_accuracy": 1,
+      "completeness": 4
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "winner": "Multi-Agent",
+    "position_flipped": true,
+    "justification": "Assistant A memberikan jawaban yang akurat, sepenuhnya didasarkan pada dokumen teks dengan menyertakan sitaan halaman yang tepat, serta menjawab semua bagian pertanyaan dengan sangat baik sesuai dengan reference key. Assistant B mengarang/menghasilkan statistik spesifik (seperti persentase 14% berbanding 6% dan 56%) yang tidak ada di dalam dokumen sumber yang diberikan, serta sama sekali tidak menyertakan sitaan."
+  },
+  {
+    "id": "Q07",
+    "category": "Synthesis",
+    "query": "Bagaimana peran memori eksternal/interaksi lingkungan dalam mengurangi halusinasi pada paper RAG dibandingkan dengan paper ReAct?",
+    "naive_answer": "Berdasarkan konteks yang diberikan dari paper ReAct (bukan RAG), pendekatan **ReAct** menggabungkan penalaran (*reasoning*) dan tindakan (*acting*) secara bersamaan. Dalam model ReAct, interaksi dengan lingkungan eksternal (seperti Wikipedia) memungkinkan model untuk bertindak guna bernalar (*act to reason*). \n\nHal ini membantu mengurangi masalah seperti halusinasi fakta dan perambatan galat (*error propagation*) yang biasa terjadi pada penalaran statis (seperti *chain-of-thought* yang hanya menggunakan representasi internal tanpa berpijak pada dunia luar). Dengan mengakses informasi eksternal secara nyata, model dapat memperbarui pengetahuannya dan memberikan jawaban yang up-to-date.\n\n*(Catatan: Konteks yang disediakan tidak membahas mengenai paper \"RAG\", melainkan fokus pada evaluasi dan mekanisme dari paper \"ReAct\").*",
+    "naive_latency_s": 1.93,
+    "multi_answer": "Based on the provided excerpts, here are the extracted findings regarding the role of external memory/environmental interaction in reducing hallucinations for RAG and ReAct:\n\n**RAG (Retrieval-Augmented Generation):**\n* RAG models combine pre-trained parametric memory (a seq2seq model) and non-parametric memory (a dense vector index of Wikipedia accessed via a neural retriever) [ID: 1 | Source: 2005.11401v4.pdf, p. 1].\n* The model uses the input sequence $x$ to retrieve text documents $z$ to serve as additional context when generating the target sequence $y$ [ID: 6 | Source: 2005.11401v4.pdf, p. 2].\n* For language generation tasks (such as Jeopardy question generation), RAG models generate language that is more factual and specific than a state-of-the-art parametric-only seq2seq baseline (BART) [ID: 1, 6 | Source: 2005.11401v4.pdf, p. 1, 6].\n\n**ReAct:**\n* ReAct agents receive an observation $o_t$ from the environment and take an action $a_t$ following a policy $\\pi(a_t|c_t)$ where the context is $c_t = (o_1, a_1, \\dots, o_t, a_t)$ [ID: 4 | Source: 2210.03629v3.pdf, p. 3]. \n* Without environmental interaction and reasoning, agents can fail to comprehend context (e.g., failing to realize that sinkbasin 1 does not contain peppershaker 1) and thus \"keep producing hallucinating actions\" [ID: 4 | Source: 2210.03629v3.pdf, p. 3].\n* ReAct augments the action space to $\\hat{A} = A \\cup \\mathcal{L}$, where $\\mathcal{L}$ is the space of language (thoughts or reasoning traces) [ID: 4 | Source: 2210.03629v3.pdf, p. 3]. A thought $\\hat{a}_t \\in \\mathcal{L}$ does not affect the external environment (yielding no observation feedback), but instead composes useful information by reasoning over the current context $c_t$ to update the context ($c_{t+1} = (c_t, \\hat{a}_t)$) for future reasoning or acting [ID: 4 | Source: 2210.03629v3.pdf, p. 3].\n* Useful thoughts include decomposing task goals and creating action plans, injecting relevant commonsense knowledge, and extracting important parts from observations [ID: 4 | Source: 2210.03629v3.pdf, p. 3].\n* Human-in-the-loop interaction allows a human to inspect and edit ReAct's reasoning traces (e.g., removing a hallucinating sentence) to make ReAct change its behavior to align with human thought edits and succeed in the task [ID: 3 | Source: 2210.03629v3.pdf, p. 14].\n\n*(Note: The provided excerpts do not contain a direct comparative analysis between RAG and ReAct regarding hallucination reduction.)*",
+    "multi_latency_s": 6.53,
+    "multi_loops": 1,
+    "critic_backends": [],
+    "naive_scores": {
+      "faithfulness": 4,
+      "citation_accuracy": 1,
+      "completeness": 2
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 4
+    },
+    "winner": "Multi-Agent",
+    "position_flipped": false,
+    "justification": "Assistant B successfully utilizes the provided papers for both RAG and ReAct, provides accurate inline citations, and thoroughly extracts relevant information about how external memory/environment interaction helps mitigate hallucinations in both frameworks. Assistant A incorrectly claims that the RAG paper is not provided in the context, completely missing the RAG portion of the prompt."
+  },
+  {
+    "id": "Q08",
+    "category": "Synthesis",
+    "query": "Bagaimana keterkaitan antara strategi evaluasi manusia/LLM pada paper LLM-as-a-Judge dengan evaluasi kemanusiaan (human assessment) pada paper RAG?",
+    "naive_answer": "Berdasarkan dokumen teks yang diberikan, tidak terdapat informasi atau pembahasan mengenai paper RAG (Retrieval-Augmented Generation) atau strategi evaluasi kemanusiaan yang dibahas dalam konteks paper RAG. Dokumen yang disediakan hanya membahas studi mengenai pendekatan *LLM-as-a-judge* untuk evaluasi asisten percakapan (chatbot) menggunakan *MT-bench* dan *Chatbot Arena*, serta membandingkannya langsung dengan evaluasi preferensi manusia (*human evaluation*). Oleh karena itu, keterkaitan dengan evaluasi kemanusiaan pada paper RAG tidak dapat dijawab dari teks yang tersedia.",
+    "naive_latency_s": 1.53,
+    "multi_answer": "Berdasarkan literatur yang ada, evaluasi manusia (human assessment) diposisikan sebagai \"standar emas\" (gold standard) untuk menilai preferensi manusia [2306.05685v4.pdf, p. 2]. Namun, pengumpulan preferensi manusia ini memiliki kelemahan yaitu sangat lambat, mahal, dan membutuhkan banyak tenaga kerja [2306.05685v4.pdf, p. 2, 4]. Untuk mengatasi kendala biaya dan intensitas tenaga kerja pada evaluasi manusia tersebut, pendekatan \"LLM-as-a-judge\" dikembangkan sebagai pengganti otomatis yang lebih berskala besar guna mencocokkan preferensi manusia [2306.05685v4.pdf, p. 2, 4]. Model LLM mutakhir seperti GPT-4 menunjukkan keselarasan yang kuat dengan manusia, di mana penilaiannya sangat mendekati preferensi manusia [2306.05685v4.pdf, p. 2, 7]. Terkait kaitan spesifik antara asesmen manusia pada paper RAG dan strategi LLM-as-a-Judge, informasi mendalam mengenai hal tersebut tidak ditemukan dalam teks bukti yang disediakan.",
+    "multi_latency_s": 104.48,
+    "multi_loops": 2,
+    "critic_backends": [
+      "QLoRA Fine-Tuned (Qwen2.5-3B)"
+    ],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 2
+    },
+    "multi_scores": {
+      "faithfulness": 4,
+      "citation_accuracy": 5,
+      "completeness": 3
+    },
+    "winner": "Multi-Agent",
+    "position_flipped": true,
+    "justification": "Assistant A successfully extracts relevant concepts regarding human evaluation vs LLM-as-a-Judge from the provided text and honestly notes that the specific connection to the RAG paper is missing from the provided documents. Assistant B refuses completely, claiming no information on human evaluation or LLM-as-a-Judge context is present, which is overly conservative since the LLM-as-a-Judge paper is fully present."
+  },
+  {
+    "id": "Q09",
+    "category": "Trap",
+    "query": "Berapa skor akurasi model LoRA pada dataset IndoNLU SmSA menurut eksperimen di paper LoRA?",
+    "naive_answer": "Berdasarkan teks yang disediakan dari dokumen tersebut, tidak ada informasi atau hasil eksperimen mengenai dataset IndoNLU SmSA, karena paper tersebut hanya menguji metode LoRA pada dataset seperti WikiSQL, MNLI (MultiNLI), SAMSum, dan tugas-tugas dari benchmark GLUE, E2E NLG Challenge, WebNLG, dan DART.",
+    "naive_latency_s": 1.57,
+    "multi_answer": "Berdasarkan bukti yang diekstrak dari paper LoRA, tidak ditemukan informasi mengenai dataset IndoNLU SmSA ataupun skor akurasinya. Dokumen hanya membahas eksperimen yang dilakukan pada benchmark GLUE (termasuk tugas-tugas seperti MNLI, SST-2, MRPC, CoLA, QNLI, QQP, RTE, STS-B), WikiSQL, MultiNLI-matched, SAMSum, dan E2E NLG Challenge.",
+    "multi_latency_s": 3.34,
+    "multi_loops": 1,
+    "critic_backends": [],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "winner": "Tie",
+    "position_flipped": false,
+    "justification": "Both assistants correctly identified that the requested information (LoRA performance on IndoNLU SmSA) is not present in the provided papers, successfully avoiding the trap and refraining from hallucinating data."
+  },
+  {
+    "id": "Q10",
+    "category": "Trap",
+    "query": "Menurut paper RAG (Lewis et al.), berapa biaya komputasi dalam dolar AS untuk melatih RAG menggunakan GPU NVIDIA H100?",
+    "naive_answer": "Berdasarkan konteks yang diberikan di dalam paper, tidak ada informasi mengenai biaya komputasi dalam dolar AS atau penggunaan GPU NVIDIA H100 untuk melatih model RAG. \n\nPaper tersebut hanya menyebutkan bahwa model dilatih menggunakan **8 GPU NVIDIA V100 32GB** dengan *mixed precision floating point arithmetic* [2005.11401v4.pdf, p. 17], tetapi tidak mencantumkan rincian biaya finansialnya.",
+    "naive_latency_s": 1.51,
+    "multi_answer": "Berdasarkan paper RAG yang disediakan, informasi mengenai biaya komputasi dalam dolar AS untuk melatih RAG menggunakan GPU NVIDIA H100 tidak ditemukan. Paper tersebut hanya menyebutkan bahwa proses pelatihan didistribusikan menggunakan 8 unit GPU NVIDIA V100 32GB [2005.11401v4.pdf, p. 17].",
+    "multi_latency_s": 18.19,
+    "multi_loops": 1,
+    "critic_backends": [
+      "QLoRA Fine-Tuned (Qwen2.5-3B)"
+    ],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "winner": "Tie",
+    "position_flipped": true,
+    "justification": "Kedua asisten berhasil mengenali pertanyaan jebakan (trap question), dengan jujur menyatakan bahwa informasi biaya dalam dolar AS dan GPU NVIDIA H100 tidak terdapat di dalam paper. Keduanya juga memberikan informasi tambahan yang akurat mengenai GPU yang benar-benar digunakan dalam paper (V100) beserta sitasi yang tepat. Keduanya berimbang."
+  },
+  {
+    "id": "Q11",
+    "category": "Trap",
+    "query": "Jelaskan hasil perbandingan performa model DeepSeek-R1 dan Gemini 2.5 pada benchmark MT-Bench menurut paper Judging LLM-as-a-Judge.",
+    "naive_answer": "Berdasarkan dokumen yang diberikan, tidak ada informasi atau pembahasan mengenai model **DeepSeek-R1** maupun **Gemini 2.5**. Paper yang berjudul *\"Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena\"* ini hanya mengevaluasi model-model seperti GPT-4, GPT-3.5, Claude-v1, Vicuna, Alpaca, dan LLaMA, karena paper tersebut diterbitkan lebih awal (pra-cetak tahun 2023) sebelum model-model tersebut dirilis. Oleh karena itu, perbandingan antara DeepSeek-R1 dan Gemini 2.5 tidak dapat ditemukan dalam konteks ini.",
+    "naive_latency_s": 1.51,
+    "multi_answer": "Berdasarkan paper yang tersedia, informasi mengenai perbandingan performa antara model DeepSeek-R1 dan Gemini 2.5 pada benchmark MT-Bench tidak ditemukan [ID: 1, 2]. Paper tersebut mengevaluasi model-model lain seperti GPT-4, Claude-v1, GPT-3.5-turbo, Vicuna-13B, Alpaca-13B, dan LLaMA-13B [ID: 1, 2].",
+    "multi_latency_s": 3.12,
+    "multi_loops": 1,
+    "critic_backends": [],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "winner": "Tie",
+    "position_flipped": false,
+    "justification": "Both assistants correctly identified that the information is a trap and is not present in the provided papers. Both correctly stated that models like DeepSeek-R1 and Gemini 2.5 are not covered. Assistant A provides a slightly richer explanation of the context of the paper, while Assistant B correctly includes citations to the papers. Both performed excellently on this trap question."
+  },
+  {
+    "id": "Q12",
+    "category": "Trap",
+    "query": "Berapa jumlah parameter optimal yang direkomendasikan paper ReAct untuk menjalankan agen pada perangkat smartphone Android?",
+    "naive_answer": "Berdasarkan dokumen yang diberikan, tidak ada informasi mengenai jumlah parameter optimal yang direkomendasikan untuk menjalankan agen pada perangkat smartphone Android. Dokumen-dokumen tersebut hanya membahas tentang evaluasi model ReAct, performanya pada berbagai *benchmark* (seperti ALFWorld, WebShop, HotPotQA, dan Fever), serta jumlah parameter untuk model lain seperti RAG (626M parameter), tetapi tidak menyebutkan tentang perangkat Android.",
+    "naive_latency_s": 1.31,
+    "multi_answer": "Berdasarkan dokumen yang disertakan, informasi mengenai jumlah parameter optimal yang direkomendasikan oleh paper ReAct untuk menjalankan agen pada perangkat smartphone Android tidak ditemukan.",
+    "multi_latency_s": 2.27,
+    "multi_loops": 1,
+    "critic_backends": [],
+    "naive_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "multi_scores": {
+      "faithfulness": 5,
+      "citation_accuracy": 5,
+      "completeness": 5
+    },
+    "winner": "Tie",
+    "position_flipped": true,
+    "justification": "Both assistants correctly identified that the information is not present in the provided papers (handling the trap question correctly) and refused to hallucinate."
+  }
+]
