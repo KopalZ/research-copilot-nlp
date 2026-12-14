@@ -103,7 +103,7 @@ class LocalVectorStore:
             VECS_PATH.unlink()
 
     def list_documents(self) -> List[str]:
-        return sorted({c["doc_name"] for c in self.chunks})
+        return list(dict.fromkeys(c["doc_name"] for c in self.chunks))
 
     def _embed_batch(self, texts: List[str], task_type: str = "RETRIEVAL_DOCUMENT") -> np.ndarray:
         all_vecs = []

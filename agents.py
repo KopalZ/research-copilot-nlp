@@ -14,18 +14,20 @@ LLM_MODEL = "gemini-3.5-flash-lite"
 
 def safe_json_loads(text: str, default: Any) -> Any:
     text = (text or "").strip()
-    # Bersihkan markdown fence jika ada
     text = re.sub(r"^```(?:json)?\s*", "", text)
     text = re.sub(r"\s*```$", "", text)
-    try:
-        return json.loads(text)
-    except Exception:
-        match = re.search(r"\{.*\}", text, flags=re.DOTALL)
-        if match:
-            try:
-                return json.loads(match.group(0))
-            except Exception:
-                pass
+    # Escape backslash liar (misal \Delta, \in, \ll) yang bikin json.loads crash
+    sanitized = re.sub(r'\\(?!["\\/bfnrtu])', r"\\\\", text)
+    for candidate in (text, sanitized):
+        try:
+            return json.loads(candidate)
+        except Exception:
+            match = re.search(r"\{.*\}", candidate, flags=re.DOTALL)
+            if match:
+                try:
+                    return json.loads(match.group(0))
+                except Exception:
+                    pass
     return default
 
 
@@ -75,16 +77,19 @@ class ResearchCopilot:
     # ---------------------------------------------------------
     def planner_agent(self, query: str, core_memory: Dict[str, str], allow_arxiv: bool) -> Dict[str, Any]:
         docs = self.rag.list_documents()
+        latest_doc = docs[-1] if docs else "None"  # <--- UPDATE 1
         system_prompt = (
             "You are the Orchestrator/Planner Agent of a Multi-Agent Research Copilot. "
             "Analyze the user query and available local PDF papers. "
             "Decompose the query into 1 to 3 concise English search sub-queries optimized for scientific paper retrieval. "
+            "If the user refers to 'the new paper' or 'recently added paper', include the filename/ID of Most Recently Added Paper in the sub-query. "
             "Set need_arxiv=true ONLY if external ArXiv search is allowed AND the local papers clearly do not cover the topic. "
             'Return strict JSON: {"reasoning": str, "sub_queries": [str], "need_arxiv": bool, "arxiv_query": str}'
         )
         user_prompt = (
             f"User Core Memory: {json.dumps(core_memory, ensure_ascii=False)}\n"
-            f"Indexed Local Papers: {docs}\n"
+            f"Indexed Local Papers (oldest to newest): {docs}\n"
+            f"Most Recently Added Paper: {latest_doc}\n"  # <--- UPDATE 1
             f"Allow External ArXiv Tool: {allow_arxiv}\n"
             f"User Query: {query}"
         )
@@ -106,7 +111,6 @@ class ResearchCopilot:
     # ---------------------------------------------------------
     # AGENT 2: RETRIEVER (TOOL WORKER)
     # ---------------------------------------------------------
-    # 1) GANTI method retriever_agent: Balanced Round-Robin per sub-query
     def retriever_agent(self, plan: Dict[str, Any], top_k: int = 6) -> List[Dict[str, Any]]:
         sub_queries = plan.get("sub_queries", [])[:3]
         if not sub_queries:
@@ -129,7 +133,6 @@ class ResearchCopilot:
                 else:
                     overflow.append(hit)
 
-        # Lengkapi jika kuota top_k masih tersisa
         for hit in sorted(overflow, key=lambda x: x["score"], reverse=True):
             if len(selected) >= top_k:
                 break
@@ -163,12 +166,12 @@ class ResearchCopilot:
         )
 
         # CHAIN STEP 1: Evidence Extraction (Grounded Notes)
-        # Di dalam synthesizer_agent -> ganti step1_sys & step2_sys:
         step1_sys = (
             "You are Step 1 of a Research Synthesizer Agent (Evidence Extractor). "
             "Extract ONLY factual findings, definitions, metrics, or methods from the provided excerpts "
             "that are relevant to the user query. Always preserve the exact tag [ID: X | Source, p.Y] next to each note. "
-            "Do NOT extrapolate or use outside knowledge. If an aspect is not in the excerpts, explicitly state that."
+            "Do NOT extrapolate or use outside knowledge. If an aspect is not in the excerpts, explicitly state that. "
+            "Write all mathematical notations in simple plain text (e.g., W0 + BA, p(y|x), r << min(d,k)) without LaTeX or backslashes."  # <--- UPDATE 2
         )
         step1_user = f"Query: {query}\n\nRetrieved Excerpts:\n{context_block}"
         extracted_notes = self._call_llm(step1_sys, step1_user, json_mode=False, temperature=0.1)
@@ -190,9 +193,10 @@ class ResearchCopilot:
             "1. Rely STRICTLY on the extracted evidence notes. Never invent metrics, methods, or citations.\n"
             "2. Include inline citations like [paper_name.pdf, p.X].\n"
             "3. If the provided papers do not contain enough information, state clearly that the information is not found.\n"
-            "4. Extract 2 to 4 key atomic POSITIVE factual claims from your answer in ENGLISH (for the English SciFact Critic model). "
+            "4. Extract 2 to 3 key atomic POSITIVE factual claims from your answer in ENGLISH (for the English SciFact Critic model). "  # <--- UPDATE 2
             "Do NOT include meta-claims or negative statements like 'Information about X is not found'. "
             "Map each claim to the EXACT excerpt_id (integer X from [ID: X]) that directly proves that claim.\n"
+            f"5. ALWAYS write the 'answer' strictly in {lang}. Write math symbols in plain text (e.g., W0 + BA, p(y|x), h_t) — NEVER use LaTeX syntax, dollar signs ($), or backslashes.\n"  # <--- UPDATE 2
             'Return strict JSON: {"answer": str, "claims": [{"claim": str, "excerpt_id": int}]}'
         )
         step2_user = (
@@ -215,7 +219,7 @@ class ResearchCopilot:
             resp = requests.post(
                 f"{self.critic_url}/verify",
                 json={"claim": claim, "title": title, "excerpt": excerpt},
-                timeout=25,
+                timeout=45,  # <--- UPDATE 3
             )
             if resp.status_code == 200:
                 data = resp.json()
@@ -258,7 +262,7 @@ class ResearchCopilot:
         verdicts = []
         issues = []
 
-        for item in claims[:4]:  # batasi maks 4 klaim utama agar latensi demo cepat
+        for item in claims[:3]:  # <--- UPDATE 4 (maks 3 klaim utama agar demo cepat)
             claim_text = str(item.get("claim", "")).strip()
             if not claim_text:
                 continue
@@ -268,7 +272,6 @@ class ResearchCopilot:
                 ex_idx = 0
             chunk = chunks[ex_idx]
 
-            # Prioritas 1: QLoRA Server (Kaggle/Colab); Prioritas 2: Auto-Fallback Gemini
             res = self._verify_single_claim_qlora(claim_text, chunk["doc_name"], chunk["text"])
             if res is None:
                 res = self._verify_single_claim_gemini(claim_text, chunk["doc_name"], chunk["text"])
