@@ -47,14 +47,6 @@ with st.sidebar:
     allow_arxiv = st.checkbox("Aktifkan ArXiv Search API", value=False)
     max_loops = st.slider("Maks. Total Iterasi (Draft + Revisi)", 1, 3, 2)
 
-    critic_url = st.text_input(
-        "URL Server QLoRA Critic (Kaggle/Colab)",
-        placeholder="https://xxxx.trycloudflare.com (kosong = Fallback Gemini)",
-        help="Jika diisi, Critic Agent memakai model Qwen2.5-3B LoRA kamu. Jika kosong/offline, otomatis fallback ke Gemini.",
-    )
-    allow_arxiv = st.checkbox("Izinkan Planner memanggil ArXiv Search API", value=False)
-    max_loops = st.slider("Maks. Iterasi Revisi Critic", 1, 3, 2)
-
     st.divider()
     st.header("🧠 Core Memory (Profil Peneliti)")
     language = st.selectbox("Bahasa Jawaban", ["Indonesian", "English"], index=0)
